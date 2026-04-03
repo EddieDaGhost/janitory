@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { motion } from "motion/react";
 import {
   Flame,
@@ -12,6 +11,7 @@ import JCard from "../components/JCard";
 import XPBar from "../components/XPBar";
 import BottomNav from "../components/BottomNav";
 import { userProfile, badges } from "../data/mockData";
+import { useUserSettings, type WorkoutDuration } from "../context/UserSettingsContext";
 
 const stagger = {
   hidden: {},
@@ -29,8 +29,10 @@ const recentPRs = [
 ];
 
 export default function ProfileScreen() {
-  const [humorMode, setHumorMode] = useState(true);
-  const [units, setUnits] = useState<"lb" | "kg">("lb");
+  const { settings, updateSettings } = useUserSettings();
+  const humorMode = settings.humorMode;
+  const units = settings.unit;
+  const duration = settings.workoutDuration;
 
   return (
     <div className="min-h-dvh bg-[var(--color-bg)] px-6 pt-6 pb-24">
@@ -108,6 +110,10 @@ export default function ProfileScreen() {
               <span className="text-sm font-semibold">
                 {userProfile.daysPerWeek} days/week
               </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm text-text-secondary">Session Length</span>
+              <span className="text-sm font-semibold">{duration} min</span>
             </div>
             <div>
               <span className="text-sm text-text-secondary">Equipment</span>
@@ -194,7 +200,7 @@ export default function ProfileScreen() {
                 </p>
               </div>
               <button
-                onClick={() => setHumorMode(!humorMode)}
+                onClick={() => updateSettings({ humorMode: !humorMode })}
                 className={`w-11 h-6 rounded-full transition-colors relative ${
                   humorMode ? "bg-primary-500" : "bg-steel"
                 }`}
@@ -211,30 +217,44 @@ export default function ProfileScreen() {
             </JCard>
             <JCard className="p-4 flex items-center justify-between">
               <div>
+                <p className="text-sm font-semibold">Workout Length</p>
+                <p className="text-xs text-text-muted">Duration of each session</p>
+              </div>
+              <div className="flex rounded-lg overflow-hidden border border-border">
+                {([30, 45, 60] as WorkoutDuration[]).map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => updateSettings({ workoutDuration: d })}
+                    className={`px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                      duration === d
+                        ? "bg-primary-500 text-white"
+                        : "bg-surface text-text-secondary"
+                    }`}
+                  >
+                    {d}m
+                  </button>
+                ))}
+              </div>
+            </JCard>
+            <JCard className="p-4 flex items-center justify-between">
+              <div>
                 <p className="text-sm font-semibold">Units</p>
                 <p className="text-xs text-text-muted">Weight display format</p>
               </div>
               <div className="flex rounded-lg overflow-hidden border border-border">
-                <button
-                  onClick={() => setUnits("lb")}
-                  className={`px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    units === "lb"
-                      ? "bg-primary-500 text-white"
-                      : "bg-surface text-text-secondary"
-                  }`}
-                >
-                  lb
-                </button>
-                <button
-                  onClick={() => setUnits("kg")}
-                  className={`px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    units === "kg"
-                      ? "bg-primary-500 text-white"
-                      : "bg-surface text-text-secondary"
-                  }`}
-                >
-                  kg
-                </button>
+                {(["lb", "kg"] as const).map((u) => (
+                  <button
+                    key={u}
+                    onClick={() => updateSettings({ unit: u })}
+                    className={`px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      units === u
+                        ? "bg-primary-500 text-white"
+                        : "bg-surface text-text-secondary"
+                    }`}
+                  >
+                    {u}
+                  </button>
+                ))}
               </div>
             </JCard>
           </div>

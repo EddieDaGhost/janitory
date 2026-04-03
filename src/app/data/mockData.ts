@@ -1,5 +1,7 @@
 // ─── Types ───────────────────────────────────────────────────────────────────
 
+export type ExerciseTag = "Strength" | "Hypertrophy" | "Warm-Up" | "Finisher" | "Home-Friendly";
+
 export interface Exercise {
   id: string;
   name: string;
@@ -8,6 +10,7 @@ export interface Exercise {
   equipment: string;
   difficulty: 1 | 2 | 3 | 4 | 5;
   description: string;
+  tags?: ExerciseTag[];
 }
 
 export type Category =
@@ -100,6 +103,7 @@ export interface UserProfile {
 // ─── Exercise Library ────────────────────────────────────────────────────────
 
 export const exercises: Exercise[] = [
+  // ── Squat ────────────────────────────────────────────────────────────────────
   {
     id: "back-squat",
     name: "Back Squat",
@@ -108,6 +112,7 @@ export const exercises: Exercise[] = [
     equipment: "Barbell",
     difficulty: 3,
     description: "King of lower body. Bar on traps, squat to depth.",
+    tags: ["Strength"],
   },
   {
     id: "front-squat",
@@ -116,7 +121,8 @@ export const exercises: Exercise[] = [
     muscles: ["Quads", "Core", "Upper Back"],
     equipment: "Barbell",
     difficulty: 4,
-    description: "Bar on front delts. Keeps torso upright. Quad dominant.",
+    description: "Upright torso. Quad dominant. Builds discipline.",
+    tags: ["Strength"],
   },
   {
     id: "bulgarian-split-squat",
@@ -125,8 +131,30 @@ export const exercises: Exercise[] = [
     muscles: ["Quads", "Glutes"],
     equipment: "Dumbbells",
     difficulty: 3,
-    description: "Rear foot elevated. Unilateral quad and glute builder.",
+    description: "Rear foot elevated. Unilateral misery.",
+    tags: ["Strength", "Hypertrophy", "Home-Friendly"],
   },
+  {
+    id: "goblet-squat",
+    name: "Goblet Squat",
+    category: "Squat",
+    muscles: ["Quads", "Glutes", "Core"],
+    equipment: "Dumbbells",
+    difficulty: 2,
+    description: "Great for beginners or warm-ups. Teaches bracing.",
+    tags: ["Warm-Up", "Hypertrophy", "Home-Friendly"],
+  },
+  {
+    id: "leg-press",
+    name: "Leg Press",
+    category: "Squat",
+    muscles: ["Quads", "Glutes"],
+    equipment: "Cable Machine",
+    difficulty: 2,
+    description: "High reps, controlled tempo. No ego sled pushing.",
+    tags: ["Hypertrophy"],
+  },
+  // ── Hinge ────────────────────────────────────────────────────────────────────
   {
     id: "deadlift",
     name: "Conventional Deadlift",
@@ -134,7 +162,8 @@ export const exercises: Exercise[] = [
     muscles: ["Hamstrings", "Glutes", "Back", "Traps"],
     equipment: "Barbell",
     difficulty: 4,
-    description: "Full body puller. Hinge at hips, grip it and rip it.",
+    description: "Full-body pull. Grip it and rip it.",
+    tags: ["Strength"],
   },
   {
     id: "rdl",
@@ -143,7 +172,8 @@ export const exercises: Exercise[] = [
     muscles: ["Hamstrings", "Glutes"],
     equipment: "Barbell",
     difficulty: 3,
-    description: "Stiff-legged hinge. Maximum hamstring stretch under load.",
+    description: "Stretch, tension, discipline.",
+    tags: ["Strength", "Hypertrophy"],
   },
   {
     id: "hip-thrust",
@@ -152,8 +182,30 @@ export const exercises: Exercise[] = [
     muscles: ["Glutes", "Hamstrings"],
     equipment: "Barbell",
     difficulty: 2,
-    description: "Back on bench, drive hips to sky. Glute isolation.",
+    description: "Drive hips to sky.",
+    tags: ["Hypertrophy"],
   },
+  {
+    id: "kettlebell-swing",
+    name: "Kettlebell Swing",
+    category: "Hinge",
+    muscles: ["Glutes", "Hamstrings", "Core"],
+    equipment: "Kettlebell",
+    difficulty: 2,
+    description: "Explosive hinge. Don't squat it.",
+    tags: ["Warm-Up", "Finisher", "Home-Friendly"],
+  },
+  {
+    id: "good-morning",
+    name: "Good Morning",
+    category: "Hinge",
+    muscles: ["Hamstrings", "Glutes", "Spinal Erectors"],
+    equipment: "Barbell",
+    difficulty: 3,
+    description: "Light weight, perfect form. Posterior chain builder.",
+    tags: ["Strength"],
+  },
+  // ── Push ─────────────────────────────────────────────────────────────────────
   {
     id: "bench-press",
     name: "Bench Press",
@@ -161,7 +213,8 @@ export const exercises: Exercise[] = [
     muscles: ["Chest", "Triceps", "Front Delts"],
     equipment: "Barbell",
     difficulty: 3,
-    description: "The classic chest builder. Arch, leg drive, press.",
+    description: "Arch, leg drive, press.",
+    tags: ["Strength"],
   },
   {
     id: "overhead-press",
@@ -170,7 +223,8 @@ export const exercises: Exercise[] = [
     muscles: ["Shoulders", "Triceps", "Core"],
     equipment: "Barbell",
     difficulty: 3,
-    description: "Standing strict press. True upper body strength test.",
+    description: "Strict. No hip cheating.",
+    tags: ["Strength"],
   },
   {
     id: "incline-db-press",
@@ -179,8 +233,30 @@ export const exercises: Exercise[] = [
     muscles: ["Upper Chest", "Front Delts", "Triceps"],
     equipment: "Dumbbells",
     difficulty: 2,
-    description: "30-45 degree incline. Upper chest emphasis.",
+    description: "30-45 degree incline.",
+    tags: ["Hypertrophy", "Home-Friendly"],
   },
+  {
+    id: "dips",
+    name: "Dips",
+    category: "Push",
+    muscles: ["Chest", "Triceps", "Front Delts"],
+    equipment: "Pull-Up Bar",
+    difficulty: 3,
+    description: "Chest-focused lean. Shoulder-friendly depth.",
+    tags: ["Strength", "Home-Friendly"],
+  },
+  {
+    id: "push-ups",
+    name: "Push-Ups",
+    category: "Push",
+    muscles: ["Chest", "Triceps", "Core"],
+    equipment: "None",
+    difficulty: 1,
+    description: "High-rep finisher.",
+    tags: ["Warm-Up", "Finisher", "Home-Friendly"],
+  },
+  // ── Pull ─────────────────────────────────────────────────────────────────────
   {
     id: "barbell-row",
     name: "Barbell Row",
@@ -188,7 +264,8 @@ export const exercises: Exercise[] = [
     muscles: ["Lats", "Rhomboids", "Biceps"],
     equipment: "Barbell",
     difficulty: 3,
-    description: "Hinge forward, row to hip. Thick back builder.",
+    description: "Row to hip.",
+    tags: ["Strength"],
   },
   {
     id: "pull-up",
@@ -197,7 +274,8 @@ export const exercises: Exercise[] = [
     muscles: ["Lats", "Biceps", "Rear Delts"],
     equipment: "Pull-Up Bar",
     difficulty: 3,
-    description: "Bodyweight lat king. Dead hang to chin over bar.",
+    description: "Dead hang to chin.",
+    tags: ["Strength", "Home-Friendly"],
   },
   {
     id: "cable-row",
@@ -206,8 +284,30 @@ export const exercises: Exercise[] = [
     muscles: ["Lats", "Rhomboids", "Biceps"],
     equipment: "Cable Machine",
     difficulty: 2,
-    description: "Constant tension pulling. Great for mind-muscle.",
+    description: "Constant tension.",
+    tags: ["Hypertrophy"],
   },
+  {
+    id: "lat-pulldown",
+    name: "Lat Pulldown",
+    category: "Pull",
+    muscles: ["Lats", "Biceps"],
+    equipment: "Cable Machine",
+    difficulty: 2,
+    description: "Great for beginners or high-rep work.",
+    tags: ["Hypertrophy"],
+  },
+  {
+    id: "chest-supported-row",
+    name: "Chest-Supported Row",
+    category: "Pull",
+    muscles: ["Lats", "Rhomboids", "Biceps"],
+    equipment: "Dumbbells",
+    difficulty: 2,
+    description: "Zero cheating. Pure back.",
+    tags: ["Hypertrophy", "Home-Friendly"],
+  },
+  // ── Carry ────────────────────────────────────────────────────────────────────
   {
     id: "farmers-carry",
     name: "Farmer's Carry",
@@ -215,8 +315,30 @@ export const exercises: Exercise[] = [
     muscles: ["Traps", "Forearms", "Core"],
     equipment: "Dumbbells",
     difficulty: 2,
-    description: "Pick up heavy things. Walk. Simple and brutal.",
+    description: "Walk heavy.",
+    tags: ["Finisher", "Home-Friendly"],
   },
+  {
+    id: "suitcase-carry",
+    name: "Suitcase Carry",
+    category: "Carry",
+    muscles: ["Obliques", "Forearms", "Core"],
+    equipment: "Dumbbells",
+    difficulty: 2,
+    description: "Anti-lateral-flexion king.",
+    tags: ["Finisher", "Home-Friendly"],
+  },
+  {
+    id: "yoke-carry",
+    name: "Yoke Carry",
+    category: "Carry",
+    muscles: ["Traps", "Core", "Quads"],
+    equipment: "Barbell",
+    difficulty: 4,
+    description: "Peak Anatoly energy.",
+    tags: ["Strength", "Finisher"],
+  },
+  // ── Core ─────────────────────────────────────────────────────────────────────
   {
     id: "hanging-leg-raise",
     name: "Hanging Leg Raise",
@@ -224,8 +346,30 @@ export const exercises: Exercise[] = [
     muscles: ["Abs", "Hip Flexors"],
     equipment: "Pull-Up Bar",
     difficulty: 3,
-    description: "Hang and lift legs. No swinging. Control is key.",
+    description: "No swinging.",
+    tags: ["Strength"],
   },
+  {
+    id: "plank",
+    name: "Plank",
+    category: "Core",
+    muscles: ["Abs", "Obliques", "Core"],
+    equipment: "None",
+    difficulty: 1,
+    description: "Simple. Effective.",
+    tags: ["Warm-Up", "Home-Friendly"],
+  },
+  {
+    id: "cable-woodchop",
+    name: "Cable Woodchop",
+    category: "Core",
+    muscles: ["Obliques", "Core"],
+    equipment: "Cable Machine",
+    difficulty: 2,
+    description: "Rotational strength.",
+    tags: ["Hypertrophy"],
+  },
+  // ── Accessory ────────────────────────────────────────────────────────────────
   {
     id: "face-pull",
     name: "Face Pull",
@@ -233,7 +377,8 @@ export const exercises: Exercise[] = [
     muscles: ["Rear Delts", "Rotator Cuff"],
     equipment: "Cable Machine",
     difficulty: 1,
-    description: "Shoulder health essential. External rotation at top.",
+    description: "Shoulder health.",
+    tags: ["Hypertrophy", "Warm-Up"],
   },
   {
     id: "lateral-raise",
@@ -242,7 +387,28 @@ export const exercises: Exercise[] = [
     muscles: ["Side Delts"],
     equipment: "Dumbbells",
     difficulty: 1,
-    description: "Cap those delts. Light weight, high reps, full range.",
+    description: "Light weight, high reps.",
+    tags: ["Hypertrophy", "Home-Friendly"],
+  },
+  {
+    id: "hammer-curl",
+    name: "Hammer Curl",
+    category: "Accessory",
+    muscles: ["Biceps", "Forearms"],
+    equipment: "Dumbbells",
+    difficulty: 1,
+    description: "Thick arms.",
+    tags: ["Hypertrophy", "Home-Friendly"],
+  },
+  {
+    id: "tricep-rope-pushdown",
+    name: "Tricep Rope Pushdown",
+    category: "Accessory",
+    muscles: ["Triceps"],
+    equipment: "Cable Machine",
+    difficulty: 1,
+    description: "Lockout strength.",
+    tags: ["Hypertrophy"],
   },
 ];
 

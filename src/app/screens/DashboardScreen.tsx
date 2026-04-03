@@ -19,12 +19,14 @@ import XPBar from "../components/XPBar";
 import BottomNav from "../components/BottomNav";
 
 import {
-  todaysWorkout,
+  todaysWorkout as fallbackWorkout,
   missions,
   userProfile,
   janitorQuotes,
   analyticsData,
 } from "../data/mockData";
+import { useUserSettings } from "../context/UserSettingsContext";
+import { generateWorkout } from "../utils/generateWorkout";
 
 const stagger = {
   hidden: {},
@@ -42,6 +44,21 @@ const fadeUp = {
 
 export default function DashboardScreen() {
   const navigate = useNavigate();
+  const { settings } = useUserSettings();
+
+  const dayIndex = Math.floor(Date.now() / 86400000);
+  const todaysWorkout = useMemo(() => {
+    if (!settings.goal || !settings.level || settings.equipment.size === 0) {
+      return fallbackWorkout;
+    }
+    return generateWorkout({
+      dayIndex,
+      goal: settings.goal,
+      equipment: settings.equipment,
+      level: settings.level,
+      duration: settings.workoutDuration,
+    });
+  }, [dayIndex, settings.goal, settings.level, settings.equipment, settings.workoutDuration]);
 
   const randomQuote = useMemo(
     () => janitorQuotes[Math.floor(Math.random() * janitorQuotes.length)],

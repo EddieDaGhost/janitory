@@ -4,10 +4,17 @@ import { ArrowLeft, ArrowRight, Check, Dumbbell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import JButton from "../components/JButton";
 import JCard from "../components/JCard";
+import {
+  useUserSettings,
+  type Goal,
+  type ExperienceLevel,
+  type WorkoutDuration,
+  type WeightUnit,
+} from "../context/UserSettingsContext";
 
 const TOTAL_STEPS = 4;
 
-const GOALS = [
+const GOALS: { id: Goal; label: string; desc: string }[] = [
   { id: "powerbuilding", label: "PowerBuilding", desc: "Strength meets size" },
   { id: "strength", label: "Pure Strength", desc: "Max out the big lifts" },
   { id: "muscle", label: "Dense Muscle", desc: "Hypertrophy focused" },
@@ -24,7 +31,7 @@ const EQUIPMENT = [
   { id: "bands", label: "Bands" },
 ];
 
-const LEVELS = [
+const LEVELS: { id: ExperienceLevel; label: string; desc: string }[] = [
   { id: "beginner", label: "Beginner", desc: "Less than 6 months training" },
   { id: "intermediate", label: "Intermediate", desc: "1-3 years consistent lifting" },
   { id: "advanced", label: "Advanced", desc: "3+ years, solid programming knowledge" },
@@ -39,18 +46,17 @@ const slideVariants = {
 
 export default function OnboardingScreen() {
   const navigate = useNavigate();
+  const { settings, updateSettings } = useUserSettings();
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
 
-  // Step 1
-  const [goal, setGoal] = useState<string | null>(null);
-  // Step 2
-  const [equipment, setEquipment] = useState<Set<string>>(new Set());
-  // Step 3
-  const [level, setLevel] = useState<string | null>(null);
-  // Step 4
-  const [humorMode, setHumorMode] = useState(true);
-  const [unit, setUnit] = useState<"lb" | "kg">("lb");
+  // Local state synced to context on proceed
+  const [goal, setGoal] = useState<Goal | null>(settings.goal);
+  const [equipment, setEquipment] = useState<Set<string>>(new Set(settings.equipment));
+  const [level, setLevel] = useState<ExperienceLevel | null>(settings.level);
+  const [humorMode, setHumorMode] = useState(settings.humorMode);
+  const [unit, setUnit] = useState<WeightUnit>(settings.unit);
+  const [duration, setDuration] = useState<WorkoutDuration>(settings.workoutDuration);
 
   const toggleEquipment = (id: string) => {
     setEquipment((prev) => {
@@ -69,6 +75,15 @@ export default function OnboardingScreen() {
 
   const goNext = () => {
     if (step === TOTAL_STEPS - 1) {
+      // Save all settings to context
+      updateSettings({
+        goal,
+        equipment,
+        level,
+        humorMode,
+        unit,
+        workoutDuration: duration,
+      });
       navigate("/dashboard");
       return;
     }
@@ -82,7 +97,7 @@ export default function OnboardingScreen() {
   };
 
   return (
-    <div className="min-h-dvh bg-bg flex flex-col px-5 py-6 overflow-hidden">
+    <div className="min-h-dvh bg-[var(--color-bg)] flex flex-col px-5 py-6 overflow-hidden">
       {/* Step indicator dots */}
       <div className="flex items-center justify-center gap-2 mb-8">
         {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
@@ -111,7 +126,7 @@ export default function OnboardingScreen() {
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.3, ease: "easeInOut" }}
+            transition={{ duration: 0.3, ease: "easeInOut" as const }}
             className="absolute inset-0 overflow-y-auto pb-4"
           >
             {step === 0 && (
@@ -132,6 +147,8 @@ export default function OnboardingScreen() {
                 onHumorToggle={setHumorMode}
                 unit={unit}
                 onUnitChange={setUnit}
+                duration={duration}
+                onDurationChange={setDuration}
               />
             )}
           </motion.div>
@@ -178,8 +195,8 @@ function StepGoal({
   selected,
   onSelect,
 }: {
-  selected: string | null;
-  onSelect: (id: string) => void;
+  selected: Goal | null;
+  onSelect: (id: Goal) => void;
 }) {
   return (
     <div>
@@ -252,8 +269,8 @@ function StepLevel({
   selected,
   onSelect,
 }: {
-  selected: string | null;
-  onSelect: (id: string) => void;
+  selected: ExperienceLevel | null;
+  onSelect: (id: ExperienceLevel) => void;
 }) {
   return (
     <div>
@@ -290,11 +307,15 @@ function StepPreferences({
   onHumorToggle,
   unit,
   onUnitChange,
+  duration,
+  onDurationChange,
 }: {
   humorMode: boolean;
   onHumorToggle: (v: boolean) => void;
   unit: "lb" | "kg";
   onUnitChange: (u: "lb" | "kg") => void;
+  duration: WorkoutDuration;
+  onDurationChange: (d: WorkoutDuration) => void;
 }) {
   return (
     <div>
@@ -328,6 +349,32 @@ function StepPreferences({
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
             />
           </button>
+        </JCard>
+
+        {/* Workout duration */}
+        <JCard className="p-4">
+          <span className="text-sm font-semibold text-text block mb-1">
+            Workout Length
+          </span>
+          <span className="text-xs text-text-muted block mb-3">
+            How long is your cleaning shift?
+          </span>
+          <div className="flex gap-2">
+            {([30, 45, 60] as WorkoutDuration[]).map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => onDurationChange(d)}
+                className={`flex-1 py-2.5 rounded-lg text-sm font-semibold transition-colors duration-150 ${
+                  duration === d
+                    ? "bg-primary-500 text-white"
+                    : "bg-muted text-text-secondary hover:text-text"
+                }`}
+              >
+                {d} min
+              </button>
+            ))}
+          </div>
         </JCard>
 
         {/* Unit selector */}
