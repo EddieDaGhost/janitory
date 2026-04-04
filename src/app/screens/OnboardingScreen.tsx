@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, Dumbbell } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Dumbbell, Minus, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import JButton from "../components/JButton";
 import JCard from "../components/JCard";
@@ -12,7 +12,9 @@ import {
   type WeightUnit,
 } from "../context/UserSettingsContext";
 
-const TOTAL_STEPS = 4;
+const TOTAL_STEPS = 6;
+
+const DAYS_OF_WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const GOALS: { id: Goal; label: string; desc: string }[] = [
   { id: "powerbuilding", label: "PowerBuilding", desc: "Strength meets size" },
@@ -57,6 +59,8 @@ export default function OnboardingScreen() {
   const [humorMode, setHumorMode] = useState(settings.humorMode);
   const [unit, setUnit] = useState<WeightUnit>(settings.unit);
   const [duration, setDuration] = useState<WorkoutDuration>(settings.workoutDuration);
+  const [weight, setWeight] = useState<number>(settings.weight ?? 155);
+  const [trainingDays, setTrainingDays] = useState<string[]>(settings.trainingDays ?? []);
 
   const toggleEquipment = (id: string) => {
     setEquipment((prev) => {
@@ -67,11 +71,19 @@ export default function OnboardingScreen() {
     });
   };
 
+  const toggleDay = (day: string) => {
+    setTrainingDays((prev) =>
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+    );
+  };
+
   const canProceed =
     (step === 0 && goal !== null) ||
     (step === 1 && equipment.size > 0) ||
     (step === 2 && level !== null) ||
-    step === 3;
+    step === 3 ||
+    step === 4 ||
+    (step === 5 && trainingDays.length > 0);
 
   const goNext = () => {
     if (step === TOTAL_STEPS - 1) {
@@ -83,6 +95,8 @@ export default function OnboardingScreen() {
         humorMode,
         unit,
         workoutDuration: duration,
+        weight,
+        trainingDays,
       });
       navigate("/dashboard");
       return;
@@ -149,6 +163,19 @@ export default function OnboardingScreen() {
                 onUnitChange={setUnit}
                 duration={duration}
                 onDurationChange={setDuration}
+              />
+            )}
+            {step === 4 && (
+              <StepWeight
+                weight={weight}
+                onWeightChange={setWeight}
+                unit={unit}
+              />
+            )}
+            {step === 5 && (
+              <StepTrainingDays
+                selected={trainingDays}
+                onToggle={toggleDay}
               />
             )}
           </motion.div>
@@ -298,6 +325,93 @@ function StepLevel({
           </JCard>
         ))}
       </div>
+    </div>
+  );
+}
+
+function StepWeight({
+  weight,
+  onWeightChange,
+  unit,
+}: {
+  weight: number;
+  onWeightChange: (w: number) => void;
+  unit: "lb" | "kg";
+}) {
+  const step = unit === "lb" ? 5 : 2;
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-text mb-1">Body Weight</h2>
+      <p className="text-text-secondary text-sm mb-5">
+        How heavy is the janitor? Used to calibrate your program.
+      </p>
+      <JCard className="p-6">
+        <p className="text-xs font-semibold text-text-muted uppercase tracking-widest text-center mb-4">
+          Current Weight ({unit})
+        </p>
+        <div className="flex items-center justify-center gap-6">
+          <button
+            type="button"
+            onClick={() => onWeightChange(Math.max(0, weight - step))}
+            className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center text-text-secondary hover:bg-surface-hover"
+            aria-label="Decrease weight"
+          >
+            <Minus size={20} />
+          </button>
+          <span className="text-5xl font-extrabold tabular-nums w-32 text-center">
+            {weight}
+          </span>
+          <button
+            type="button"
+            onClick={() => onWeightChange(weight + step)}
+            className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center text-text-secondary hover:bg-surface-hover"
+            aria-label="Increase weight"
+          >
+            <Plus size={20} />
+          </button>
+        </div>
+        <p className="text-xs text-text-muted text-center mt-4">
+          You can change this later in your profile settings.
+        </p>
+      </JCard>
+    </div>
+  );
+}
+
+function StepTrainingDays({
+  selected,
+  onToggle,
+}: {
+  selected: string[];
+  onToggle: (day: string) => void;
+}) {
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-text mb-1">Training Days</h2>
+      <p className="text-text-secondary text-sm mb-5">
+        Which days does the janitor mop the floor? Select at least one.
+      </p>
+      <div className="grid grid-cols-4 gap-2">
+        {DAYS_OF_WEEK.map((day) => {
+          const active = selected.includes(day);
+          return (
+            <JCard
+              key={day}
+              highlight={active}
+              onClick={() => onToggle(day)}
+              className="p-3 flex flex-col items-center gap-1"
+            >
+              <span className="text-sm font-semibold text-text">{day}</span>
+              {active && <Check className="w-4 h-4 text-primary-500" />}
+            </JCard>
+          );
+        })}
+      </div>
+      {selected.length > 0 && (
+        <p className="text-xs text-text-muted mt-3 text-center">
+          {selected.length} day{selected.length !== 1 ? "s" : ""} selected
+        </p>
+      )}
     </div>
   );
 }

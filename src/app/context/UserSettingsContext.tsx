@@ -12,6 +12,8 @@ export interface UserSettings {
   workoutDuration: WorkoutDuration;
   humorMode: boolean;
   unit: WeightUnit;
+  weight?: number;
+  trainingDays: string[];
 }
 
 interface UserSettingsContextValue {
@@ -26,6 +28,8 @@ const defaultSettings: UserSettings = {
   workoutDuration: 45,
   humorMode: true,
   unit: "lb",
+  weight: undefined,
+  trainingDays: [],
 };
 
 const UserSettingsContext = createContext<UserSettingsContextValue>({

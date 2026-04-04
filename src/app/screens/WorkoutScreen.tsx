@@ -11,11 +11,17 @@ import {
   Trophy,
   ArrowLeft,
   X,
+  Trash2,
 } from "lucide-react";
 import JButton from "../components/JButton";
 import JCard from "../components/JCard";
 import BottomNav from "../components/BottomNav";
-import { todaysWorkout as fallbackWorkout, janitorQuotes } from "../data/mockData";
+import {
+  todaysWorkout as fallbackWorkout,
+  janitorQuotes,
+  completionPhrasesPositive,
+  completionPhrasesNegative,
+} from "../data/mockData";
 import type { WorkoutSet } from "../data/mockData";
 import { useUserSettings } from "../context/UserSettingsContext";
 import { generateWorkout } from "../utils/generateWorkout";
@@ -34,6 +40,38 @@ const warmups = [
   { name: "Band Pull-Aparts", detail: "2 × 15 reps" },
   { name: "Empty Bar Practice", detail: "2 × 10 reps" },
 ];
+
+const POSITIVE_USED_KEY = "janitory_completion_positive_used";
+const NEGATIVE_USED_KEY = "janitory_completion_negative_used";
+
+function getNextPhrase(
+  phrases: string[],
+  storageKey: string,
+  pct?: number
+): string {
+  let used: number[] = [];
+  try {
+    used = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+  } catch {
+    used = [];
+  }
+  let available = phrases.map((_, i) => i).filter((i) => !used.includes(i));
+  if (available.length === 0) {
+    used = [];
+    available = phrases.map((_, i) => i);
+  }
+  const idx = available[Math.floor(Math.random() * available.length)];
+  try {
+    localStorage.setItem(storageKey, JSON.stringify([...used, idx]));
+  } catch {
+    // ignore storage errors
+  }
+  let phrase = phrases[idx];
+  if (pct !== undefined) {
+    phrase = phrase.replace(/X%/g, `${Math.round(pct)}%`);
+  }
+  return phrase;
+}
 
 export default function WorkoutScreen() {
   const navigate = useNavigate();
@@ -62,6 +100,13 @@ export default function WorkoutScreen() {
   const [activeSet, setActiveSet] = useState<ActiveSet | null>(null);
   const [restTimer, setRestTimer] = useState(0);
   const [showSummary, setShowSummary] = useState(false);
+  const [showFormModal, setShowFormModal] = useState(false);
+
+  // Completion animation state
+  const [showAnimation, setShowAnimation] = useState(false);
+  const [animationPhrase, setAnimationPhrase] = useState("");
+  const [animationPositive, setAnimationPositive] = useState(true);
+  const [completionPct, setCompletionPct] = useState(0);
 
   const currentExercise = todaysWorkout.exercises[exerciseIdx];
   const totalExercises = todaysWorkout.exercises.length;
@@ -114,13 +159,8 @@ export default function WorkoutScreen() {
   const allSetsForExerciseDone = completedSets[exerciseIdx]?.every(Boolean);
   const allDone = completedSets.every((row) => row.every(Boolean));
 
-  const nextExercise = () => {
-    if (exerciseIdx < totalExercises - 1) {
-      setExerciseIdx((i) => i + 1);
-      setSetIdx(0);
-      setRestTimer(0);
-    }
-  };
+  const totalSetsCompleted = completedSets.flat().filter(Boolean).length;
+  const totalSetsAll = completedSets.flat().length;
 
   const totalVolume = useMemo(() => {
     let vol = 0;
@@ -134,8 +174,44 @@ export default function WorkoutScreen() {
     return vol;
   }, [completedSets]);
 
-  const totalSetsCompleted = completedSets.flat().filter(Boolean).length;
-  const totalSetsAll = completedSets.flat().length;
+  const triggerFinish = useCallback(
+    (currentCompleted?: number) => {
+      const completed = currentCompleted ?? totalSetsCompleted;
+      const pct = totalSetsAll > 0 ? (completed / totalSetsAll) * 100 : 0;
+      setCompletionPct(pct);
+      if (pct >= 60) {
+        setAnimationPhrase(
+          getNextPhrase(completionPhrasesPositive, POSITIVE_USED_KEY)
+        );
+        setAnimationPositive(true);
+      } else {
+        setAnimationPhrase(
+          getNextPhrase(completionPhrasesNegative, NEGATIVE_USED_KEY, pct)
+        );
+        setAnimationPositive(false);
+      }
+      setShowAnimation(true);
+    },
+    [totalSetsCompleted, totalSetsAll]
+  );
+
+  const nextExercise = () => {
+    if (exerciseIdx < totalExercises - 1) {
+      setExerciseIdx((i) => i + 1);
+      setSetIdx(0);
+      setRestTimer(0);
+    }
+  };
+
+  const skipExercise = () => {
+    if (exerciseIdx < totalExercises - 1) {
+      setExerciseIdx((i) => i + 1);
+      setSetIdx(0);
+      setRestTimer(0);
+    } else {
+      triggerFinish();
+    }
+  };
 
   // ── Pre-workout view ──
   if (!started) {
@@ -238,6 +314,67 @@ export default function WorkoutScreen() {
     );
   }
 
+  // ── Completion animation overlay ──
+  if (showAnimation) {
+    return (
+      <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 px-6">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.7 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ type: "spring", stiffness: 260, damping: 20 }}
+          className="w-full max-w-sm text-center"
+        >
+          <motion.div
+            initial={{ rotate: -10, scale: 0.5 }}
+            animate={{ rotate: [0, -5, 5, -3, 3, 0], scale: 1 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="mb-6"
+          >
+            {animationPositive ? (
+              <Trophy size={72} className="mx-auto text-warning-500" />
+            ) : (
+              <Trash2 size={72} className="mx-auto text-primary-500" />
+            )}
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <p className="text-white text-xl font-bold italic leading-relaxed whitespace-pre-line mb-2">
+              "{animationPhrase}"
+            </p>
+            {!animationPositive && (
+              <p className="text-text-muted text-sm mt-2">
+                {Math.round(completionPct)}% completed
+              </p>
+            )}
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.8 }}
+            className="mt-8"
+          >
+            <JButton
+              variant="primary"
+              size="lg"
+              fullWidth
+              onClick={() => {
+                setShowAnimation(false);
+                setShowSummary(true);
+              }}
+            >
+              Continue
+            </JButton>
+          </motion.div>
+        </motion.div>
+      </div>
+    );
+  }
+
   // ── Summary modal ──
   if (showSummary) {
     return (
@@ -251,7 +388,7 @@ export default function WorkoutScreen() {
             <Trophy size={48} className="mx-auto text-warning-500" />
             <h2 className="text-xl font-extrabold">Workout Complete!</h2>
             <p className="text-text-secondary text-sm italic">
-              "Good job, comrade. Gym very clean now."
+              "Only way to get strong like janitor is to mop many many times, job never done."
             </p>
             <div className="grid grid-cols-2 gap-3 pt-2">
               <div className="bg-muted rounded-lg p-3">
@@ -283,8 +420,77 @@ export default function WorkoutScreen() {
   // ── Active workout view ──
   return (
     <div className="min-h-dvh bg-[var(--color-bg)] px-6 pt-6 pb-24">
+      {/* Form cues modal */}
+      <AnimatePresence>
+        {showFormModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/70 z-50 flex items-end justify-center px-4 pb-6"
+            onClick={() => setShowFormModal(false)}
+          >
+            <motion.div
+              initial={{ y: 100, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 100, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="w-full max-w-lg"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <JCard className="p-5 max-h-[75vh] overflow-y-auto">
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <h3 className="font-bold text-text text-lg leading-snug">
+                      {currentExercise.exercise.name}
+                    </h3>
+                    <p className="text-xs text-text-muted">
+                      {currentExercise.exercise.muscles.join(" · ")}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setShowFormModal(false)}
+                    className="text-text-muted hover:text-text ml-2 shrink-0"
+                    aria-label="Close"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+
+                <span className="inline-block px-2 py-0.5 rounded bg-muted text-xs text-text-muted font-medium mb-3">
+                  {currentExercise.exercise.equipment}
+                </span>
+
+                {currentExercise.exercise.formCues &&
+                currentExercise.exercise.formCues.length > 0 ? (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-text-muted mb-2">
+                      Form Cues
+                    </p>
+                    <ul className="space-y-2">
+                      {currentExercise.exercise.formCues.map((cue, i) => (
+                        <li
+                          key={i}
+                          className="text-sm text-text-secondary leading-relaxed"
+                        >
+                          • {cue}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className="text-sm text-text-secondary">
+                    {currentExercise.exercise.description}
+                  </p>
+                )}
+              </JCard>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Progress header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4">
         <div>
           <p className="text-xs text-text-muted font-semibold uppercase tracking-widest">
             Exercise {exerciseIdx + 1}/{totalExercises} &middot; Set{" "}
@@ -298,12 +504,22 @@ export default function WorkoutScreen() {
               {currentExercise.notes}
             </p>
           )}
+          <p className="text-xs text-text-muted mt-1">
+            For proper form and more information{" "}
+            <button
+              onClick={() => setShowFormModal(true)}
+              className="underline text-primary-500 font-medium"
+            >
+              click here
+            </button>
+            . Safety is number 1 according to our janitorial union.
+          </p>
         </div>
         <button
           onClick={() => {
-            if (confirm("End workout early?")) setShowSummary(true);
+            if (confirm("End workout early?")) triggerFinish();
           }}
-          className="text-text-muted hover:text-destructive-500 transition-colors"
+          className="text-text-muted hover:text-destructive-500 transition-colors shrink-0 ml-2"
           aria-label="End workout"
         >
           <X size={20} />
@@ -541,7 +757,7 @@ export default function WorkoutScreen() {
               variant="primary"
               size="lg"
               fullWidth
-              onClick={() => setShowSummary(true)}
+              onClick={() => triggerFinish()}
             >
               <Trophy size={18} />
               Finish Workout
@@ -559,6 +775,35 @@ export default function WorkoutScreen() {
           )}
         </motion.div>
       )}
+
+      {/* Finish Workout available on last exercise even if not all sets done */}
+      {!allSetsForExerciseDone && exerciseIdx === totalExercises - 1 && (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-4"
+        >
+          <JButton
+            variant="primary"
+            size="lg"
+            fullWidth
+            onClick={() => triggerFinish()}
+          >
+            <Trophy size={18} />
+            Finish Workout
+          </JButton>
+        </motion.div>
+      )}
+
+      {/* Skip Exercise — always available */}
+      <div className="mt-3 text-center">
+        <button
+          onClick={skipExercise}
+          className="text-xs text-text-muted underline hover:text-text transition-colors"
+        >
+          Skip Exercise
+        </button>
+      </div>
 
       {/* Progress bar at very bottom */}
       <div className="fixed bottom-16 left-0 right-0 h-1 bg-muted">
