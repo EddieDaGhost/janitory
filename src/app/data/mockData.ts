@@ -10,6 +10,7 @@ export interface Exercise {
   equipment: string;
   difficulty: 1 | 2 | 3 | 4 | 5;
   description: string;
+  formCues?: string[];
   tags?: ExerciseTag[];
 }
 
@@ -112,6 +113,12 @@ export const exercises: Exercise[] = [
     equipment: "Barbell",
     difficulty: 3,
     description: "King of lower body. Bar on traps, squat to depth.",
+    formCues: [
+      "Set the bar across your upper traps (not neck). Feet shoulder-width, toes slightly out.",
+      "Brace core, chest up, eyes forward. Descend by pushing hips back and bending knees until thighs are parallel (or below).",
+      "Keep knees tracking over toes, back neutral (slight arch). Drive through heels to stand.",
+      "Common fix: Don't let knees cave in or lower back round—brace hard and spread the floor with your feet.",
+    ],
     tags: ["Strength"],
   },
   {
@@ -122,6 +129,12 @@ export const exercises: Exercise[] = [
     equipment: "Barbell",
     difficulty: 4,
     description: "Upright torso. Quad dominant. Builds discipline.",
+    formCues: [
+      "Rack the bar on front delts/shoulders. Elbows high and forward (loose grip if wrists are tight).",
+      "Feet shoulder-width, toes slightly out. Keep torso upright and chest proud.",
+      "Descend with knees forward and out, until thighs parallel. Drive elbows up to prevent bar from rolling.",
+      "Core tight the whole time. Stand by driving through mid-foot.",
+    ],
     tags: ["Strength"],
   },
   {
@@ -132,6 +145,12 @@ export const exercises: Exercise[] = [
     equipment: "Dumbbells",
     difficulty: 3,
     description: "Rear foot elevated. Unilateral misery.",
+    formCues: [
+      "Rear foot top/laces on bench, front foot far enough forward so front shin is vertical at bottom.",
+      "Hold dumbbells at sides. Keep torso upright or slight lean forward. Lower until front thigh is parallel and back knee nearly touches floor.",
+      "Front knee tracks over toes. Push through front heel to rise. Hips stay square (no twisting).",
+      "Control the descent for stability.",
+    ],
     tags: ["Strength", "Hypertrophy", "Home-Friendly"],
   },
   {
@@ -142,6 +161,12 @@ export const exercises: Exercise[] = [
     equipment: "Dumbbells",
     difficulty: 2,
     description: "Great for beginners or warm-ups. Teaches bracing.",
+    formCues: [
+      "Hold dumbbell vertically at chest (elbows down, close to body). Feet slightly wider than shoulders, toes out ~30°.",
+      "Brace core, chest up. Push hips back and knees out as you squat until hips drop below knees or thighs parallel.",
+      "Keep torso upright. Drive through heels to stand tall and squeeze glutes at top.",
+      "Great for learning vertical torso and knee tracking.",
+    ],
     tags: ["Warm-Up", "Hypertrophy", "Home-Friendly"],
   },
   {
@@ -152,6 +177,11 @@ export const exercises: Exercise[] = [
     equipment: "Cable Machine",
     difficulty: 2,
     description: "High reps, controlled tempo. No ego sled pushing.",
+    formCues: [
+      "Feet shoulder-width on platform (mid or high for glutes/quads emphasis).",
+      "Lower sled with control until knees ~90°. Push through heels/mid-foot to extend (don't lock knees hard).",
+      "Keep lower back pressed into pad—avoid rounding.",
+    ],
     tags: ["Hypertrophy"],
   },
   // ── Hinge ────────────────────────────────────────────────────────────────────
@@ -163,6 +193,12 @@ export const exercises: Exercise[] = [
     equipment: "Barbell",
     difficulty: 4,
     description: "Full-body pull. Grip it and rip it.",
+    formCues: [
+      "Feet hip-width, bar over mid-foot (shins ~1 inch away). Grip just outside legs.",
+      "Hinge hips back, slight knee bend, flat back, chest up, shoulders slightly over bar. Brace core.",
+      "Drive floor away through heels, keep bar close to body. Extend hips and knees together at top (stand tall, no shrug).",
+      "Lower with controlled hinge. Never round your back.",
+    ],
     tags: ["Strength"],
   },
   {
@@ -173,6 +209,12 @@ export const exercises: Exercise[] = [
     equipment: "Barbell",
     difficulty: 3,
     description: "Stretch, tension, discipline.",
+    formCues: [
+      "Start standing tall with bar at hips (soft knees). Hinge at hips, push glutes back while keeping bar close to thighs.",
+      "Lower until you feel strong hamstring stretch (bar usually around mid-shin or when torso is ~parallel to floor). Keep back flat, slight knee bend.",
+      "Drive hips forward to stand and squeeze glutes hard at top.",
+      "Focus on hamstring stretch, not depth.",
+    ],
     tags: ["Strength", "Hypertrophy"],
   },
   {
@@ -193,6 +235,12 @@ export const exercises: Exercise[] = [
     equipment: "Kettlebell",
     difficulty: 2,
     description: "Explosive hinge. Don't squat it.",
+    formCues: [
+      "Two-hand grip, feet slightly wider than shoulders. Hinge hips back (soft knees, flat back) to load hamstrings.",
+      "Explosively drive hips forward to stand tall, letting KB swing to chest/eye height via hip power (arms stay relaxed/straight).",
+      "At top: squeeze glutes and brace core. Let KB swing back between legs with controlled hinge.",
+      "It's a hinge, not a squat—power comes from hips, not arms.",
+    ],
     tags: ["Warm-Up", "Finisher", "Home-Friendly"],
   },
   {
@@ -214,6 +262,12 @@ export const exercises: Exercise[] = [
     equipment: "Barbell",
     difficulty: 3,
     description: "Arch, leg drive, press.",
+    formCues: [
+      "Lie with eyes under bar. Grip slightly wider than shoulders. Feet planted, slight arch in lower back, scapulae retracted.",
+      "Unrack and lower bar to mid-chest with control (elbows ~45° from body).",
+      "Press up explosively, keeping bar path straight. Lock out with straight arms but don't hyperextend shoulders.",
+      "Brace core and drive feet into floor for stability.",
+    ],
     tags: ["Strength"],
   },
   {
@@ -224,6 +278,11 @@ export const exercises: Exercise[] = [
     equipment: "Barbell",
     difficulty: 3,
     description: "Strict. No hip cheating.",
+    formCues: [
+      "Stand with bar at shoulder height, grip slightly wider than shoulders, elbows forward/under bar.",
+      "Brace core hard, squeeze glutes. Press bar straight overhead until arms lock out (head moves slightly back then forward).",
+      "Lower with control to shoulders. Keep torso upright—no excessive lean back.",
+    ],
     tags: ["Strength"],
   },
   {
@@ -234,6 +293,11 @@ export const exercises: Exercise[] = [
     equipment: "Dumbbells",
     difficulty: 2,
     description: "30-45 degree incline.",
+    formCues: [
+      "Set bench to 30–45° incline. Lie back, dumbbells at chest level, palms forward. Feet planted.",
+      "Press dumbbells up until arms are straight (slight inward path at top). Lower slowly until upper arms are parallel to floor or slightly below.",
+      "Keep scapulae retracted and core braced. Control the stretch at bottom. Avoid flaring elbows too wide.",
+    ],
     tags: ["Hypertrophy", "Home-Friendly"],
   },
   {
@@ -244,6 +308,11 @@ export const exercises: Exercise[] = [
     equipment: "Pull-Up Bar",
     difficulty: 3,
     description: "Chest-focused lean. Shoulder-friendly depth.",
+    formCues: [
+      "Grip bars, jump or step up. Lean slightly forward, bend knees or cross ankles.",
+      "Lower until shoulders are below elbows (or comfortable depth). Press up by straightening arms and squeezing chest/triceps.",
+      "Keep core tight to avoid swinging.",
+    ],
     tags: ["Strength", "Home-Friendly"],
   },
   {
@@ -254,6 +323,11 @@ export const exercises: Exercise[] = [
     equipment: "None",
     difficulty: 1,
     description: "High-rep finisher.",
+    formCues: [
+      "Hands slightly wider than shoulders, body in straight plank (core tight, glutes squeezed).",
+      "Lower chest to floor by bending elbows (~45° angle). Keep body rigid.",
+      "Push through palms to full extension. Scale on knees if needed.",
+    ],
     tags: ["Warm-Up", "Finisher", "Home-Friendly"],
   },
   // ── Pull ─────────────────────────────────────────────────────────────────────
@@ -265,6 +339,11 @@ export const exercises: Exercise[] = [
     equipment: "Barbell",
     difficulty: 3,
     description: "Row to hip.",
+    formCues: [
+      "Hinge at hips (torso ~45°), slight knee bend. Grip just outside legs.",
+      "Pull bar to lower chest/upper abs by driving elbows back. Squeeze shoulder blades.",
+      "Keep back flat—no momentum or rounding. Lower with control.",
+    ],
     tags: ["Strength"],
   },
   {
@@ -275,6 +354,11 @@ export const exercises: Exercise[] = [
     equipment: "Pull-Up Bar",
     difficulty: 3,
     description: "Dead hang to chin.",
+    formCues: [
+      "Overhand grip slightly wider than shoulders. Hang with arms straight, core tight.",
+      "Pull chest toward bar by driving elbows down and back. Chin over bar if possible.",
+      "Lower with full control. Scale with bands or negatives if needed.",
+    ],
     tags: ["Strength", "Home-Friendly"],
   },
   {
@@ -295,6 +379,11 @@ export const exercises: Exercise[] = [
     equipment: "Cable Machine",
     difficulty: 2,
     description: "Great for beginners or high-rep work.",
+    formCues: [
+      "Wide overhand grip. Sit with thighs secured.",
+      "Pull bar to upper chest by driving elbows down and back. Squeeze lats.",
+      "Control the return—full stretch at top. Lean back slightly if needed but avoid momentum.",
+    ],
     tags: ["Hypertrophy"],
   },
   {
@@ -305,6 +394,11 @@ export const exercises: Exercise[] = [
     equipment: "Dumbbells",
     difficulty: 2,
     description: "Zero cheating. Pure back.",
+    formCues: [
+      "One knee and hand on bench (or lie on incline), opposite foot planted. Row dumbbell to hip by pulling elbow back.",
+      "Keep back flat and torso stable. Squeeze shoulder blade at top.",
+      "Use single or double KB variation. Focus on flat back and pulling elbow high.",
+    ],
     tags: ["Hypertrophy", "Home-Friendly"],
   },
   // ── Carry ────────────────────────────────────────────────────────────────────
@@ -357,6 +451,10 @@ export const exercises: Exercise[] = [
     equipment: "None",
     difficulty: 1,
     description: "Simple. Effective.",
+    formCues: [
+      "Forearms on ground, body straight from head to heels. Squeeze glutes and core.",
+      "Hold without sagging hips or arching back. Breathe steadily.",
+    ],
     tags: ["Warm-Up", "Home-Friendly"],
   },
   {
@@ -378,6 +476,10 @@ export const exercises: Exercise[] = [
     equipment: "Cable Machine",
     difficulty: 1,
     description: "Shoulder health.",
+    formCues: [
+      "Rope attachment at face height. Pull toward face, elbows high, separating rope at end.",
+      "Squeeze rear delts and upper back. Keep posture tall—external rotation at end.",
+    ],
     tags: ["Hypertrophy", "Warm-Up"],
   },
   {
@@ -388,6 +490,10 @@ export const exercises: Exercise[] = [
     equipment: "Dumbbells",
     difficulty: 1,
     description: "Light weight, high reps.",
+    formCues: [
+      "Slight bend in elbows, raise arms out to sides until parallel to floor (lead with pinkies).",
+      "Keep torso still—no momentum or shrugging. Lower slowly.",
+    ],
     tags: ["Hypertrophy", "Home-Friendly"],
   },
   {
@@ -398,6 +504,10 @@ export const exercises: Exercise[] = [
     equipment: "Dumbbells",
     difficulty: 1,
     description: "Thick arms.",
+    formCues: [
+      "Stand tall, core braced, elbows pinned to sides. Curl weights to shoulders without swinging.",
+      "Squeeze biceps at top. Lower slowly with control (eccentric emphasis).",
+    ],
     tags: ["Hypertrophy", "Home-Friendly"],
   },
   {
@@ -408,6 +518,11 @@ export const exercises: Exercise[] = [
     equipment: "Cable Machine",
     difficulty: 1,
     description: "Lockout strength.",
+    formCues: [
+      "Overhead or cable setup. Keep upper arms still and core tight.",
+      "Extend arms straight (or lower behind head for overhead variation). Squeeze triceps fully at extension.",
+      "Lower with control—full stretch at top.",
+    ],
     tags: ["Hypertrophy"],
   },
 ];
@@ -621,4 +736,40 @@ export const janitorQuotes = [
   "Rest now. Tomorrow we mop heavier.",
   "Pain is temporary. Clean gym is forever.",
   "You think this heavy? Try mopping stadium.",
+];
+
+// ─── Completion Phrases ──────────────────────────────────────────────────────
+
+export const completionPhrasesPositive = [
+  "Strong work, comrade.\nGym cleaner now.\nKeep building.",
+  "Good lift, comrade.\nWiped down and ready.\nKeep going.",
+  "Well done, comrade.\nMachine clean, strength up.\nKeep lifting.",
+  "Nice effort, comrade.\nGym thanks you.\nKeep building.",
+  "Crushed it, comrade.\nCleaned up.\nProgress made. Keep going.",
+  "Strong lift!\nEven the machine looks impressed.\nWiped down like a pro cleaner. Keep going.",
+  "Heavy weights, comrade.\nGym cleaner than my conscience.\nNice work. Keep going.",
+  "Crushed the set, comrade.\nMachine wiped. No evidence left.\nProfessional cleaner approved. Keep going.",
+  "Nice one!\nI was about to grab the mop… but you beat me to it.\nGym cleaner, you stronger. Keep going.",
+  "Well done, comrade.\nYou lifted heavy and left it cleaner.\nThat's how legends are built. Keep going.",
+  "Strong work, comrade.\nThe gym is cleaner because of you.\nBuild strength, build discipline. Keep going.",
+  "Excellent effort, comrade.\nYou got stronger today and left the gym cleaner.\nReal strength includes respect. Keep going.",
+  "Nice lift, comrade.\nMachine wiped down, gym better now.\nConsistency wins. Keep going.",
+];
+
+export const completionPhrasesNegative = [
+  "Not your strongest day, comrade.\nX% done.\nClean up what you used and try again tomorrow.",
+  "Workout incomplete, comrade.\nX%.\nWipe down your machine and come back stronger.",
+  "Only X% the work got done.\nGym still needs your full effort.\nClean up and reset for tomorrow.",
+  "Low completion today.\nX%.\nWipe the equipment and build better habits.",
+  "Session cut short, comrade.\nPush harder next time.\nDon't forget to clean up.",
+  "Comrade… the weights are still waiting for you.\nX% done.\nAt least the machine is wiped down. Try again tomorrow.",
+  "I almost grabbed the mop for you.\nX% of the workout.\nClean up and show up ready next time.",
+  "Not quite Anatoly level today.\nX%.\nGym cleaned a little… but needs your full strength tomorrow.",
+  "X% of the cleaning session, comrade.\nThe janitor in me is disappointed.\nWipe down and come back with full power.",
+  "Workout only X% there.\nEven my broom works harder.\nClean up and lift better tomorrow.",
+  "Today was X%, comrade.\nYou're capable of more.\nWipe the machines and build consistency next session.",
+  "Incomplete workout, comrade.\nX% completed.\nClean up, recover, and return with stronger discipline.",
+  "Not the full effort today.\nX%.\nReal strength starts with showing up completely — and cleaning up after. Try again tomorrow.",
+  "Session fell short, comrade.\nX% done.\nThe gym is cleaner because of you, now make the lifts match. Keep improving.",
+  "Low output today.\nX%.\nWipe down your station and come back ready to build like Anatoly.",
 ];

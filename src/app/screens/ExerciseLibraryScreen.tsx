@@ -162,6 +162,22 @@ export default function ExerciseLibraryScreen() {
                 <p className="text-sm text-text-secondary leading-relaxed">
                   {exercise.description}
                 </p>
+
+                {/* Form Cues */}
+                {exercise.formCues && exercise.formCues.length > 0 && (
+                  <div className="mt-3 pt-3 border-t border-border">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-text-muted mb-1.5">
+                      Form Cues
+                    </p>
+                    <ul className="space-y-1">
+                      {exercise.formCues.map((cue, i) => (
+                        <li key={i} className="text-xs text-text-secondary leading-relaxed">
+                          • {cue}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </JCard>
             </motion.div>
           ))}
